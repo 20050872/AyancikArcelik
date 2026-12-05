@@ -281,7 +281,8 @@
             "<li><a href=\"urunler.html\">Tüm ürünler</a></li>" +
             "<li><a href=\"urunler.html?kategori=paket\">Paket kampanyalar</a></li>" +
             "<li><a href=\"sepet.html\">Sepet</a></li>" +
-            "<li><a href=\"hakkimizda.html\">Hakkımızda</a></li>" +
+        "<li><a href=\"hakkimizda.html\">Hakkımızda</a></li>" +
+        "<li><a href=\"kvkk.html\">KVKK Aydınlatma</a></li>" +
           "</ul></div>" +
           "<div><h2>Şubeler</h2><ul>" + footPhones + "</ul></div>" +
           "<div><h2>İletişim</h2><ul>" +
