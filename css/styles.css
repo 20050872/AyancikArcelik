@@ -459,3 +459,67 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--red); width: 1
   }
   .pcard:hover, .btn:hover { transform: none; }
 }
+/* Daire logo */
+.header-row {
+    height: 96px;
+}
+
+.logo-badge {
+    width: 84px;
+    height: 84px;
+    box-sizing: border-box;
+    border: 2px solid #E30613;
+    border-radius: 50%;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 0 5px;
+}
+
+.lb-top {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+    .lb-top img {
+        height: 14px;
+        width: auto;
+        display: block;
+    }
+
+    .lb-top span {
+        color: #E30613;
+        font-weight: 700;
+        font-size: 14px;
+        letter-spacing: -.3px;
+        line-height: 1;
+    }
+
+.lb-line {
+    display: block;
+    width: 44px;
+    height: 1px;
+    background: #E30613;
+    opacity: .7;
+}
+
+.lb-name {
+    display: block;
+    color: #111;
+    font-weight: 700;
+    font-size: 9px;
+    white-space: nowrap;
+    line-height: 1;
+}
+
+.footer .logo-badge {
+    background: transparent;
+}
+
+.footer .lb-name {
+    color: #fff;
+}

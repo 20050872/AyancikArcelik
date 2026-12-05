@@ -166,14 +166,20 @@
     );
   }
 
-  function logo() {
-    return (
-      '<a class="logo" href="index.html">' +
-        '<span class="logo-mark" aria-hidden="true">Y</span>' +
-        '<span class="logo-words"><strong>Yıldırım</strong><small>Arçelik Yetkili Satıcısı</small></span>' +
-      "</a>"
-    );
-  }
+    function logo() {
+        return (
+            '<a class="logo" href="index.html" aria-label="Yıldırım Arçelik ana sayfa">' +
+            '<span class="logo-badge">' +
+            '<span class="lb-top">' +
+            '<img src="assets/arcelik-logo.png" alt="" onerror="this.remove()">' +
+            "<span>Arçelik</span>" +
+            "</span>" +
+            '<span class="lb-line"></span>' +
+            '<span class="lb-name">Yıldırım Arçelik</span>' +
+            "</span>" +
+            "</a>"
+        );
+    }
 
   let toastTimer;
   function toast(msg) {
@@ -293,8 +299,7 @@
         "</div>" +
         '<div class="wrap legal"><p>Vitrin fiyatları örnektir. Güncel kampanya, stok ve teslimat için şubelerimizi arayın. Siteden ödeme alınmaz.</p>' +
         "<p>Arçelik, Arçelik A.Ş.’nin tescilli markasıdır. Yıldırım Arçelik, yetkili satıcı olarak satış yapar.</p>" +
-        "<p>© " + new Date().getFullYear() + " Yıldırım Arçelik</p></div></footer>";
-    }
+          "<p>© " + new Date().getFullYear() + " Yıldırım Arçelik · İşletme sahibi: Emir Burak Yıldırım · Tasarım: Vektör Yazılım &amp; Tasarım</p></div></footer>";    }
 
     if (!document.querySelector(".wa-float")) {
       const a = document.createElement("a");
