@@ -1,6 +1,61 @@
-(function () {
-  const D = window.YA_DATA;
-  const KEY = "ya-cart";
+(async function () {
+    const D = window.YA_DATA;
+    const KEY = "ya-cart";
+
+    // Ürünleri PostgreSQL API üzerinden yükle
+    D.products = [];
+
+    const ready = fetch("http://localhost:3000/api/products")
+        .then(function(response) {
+            if (!response.ok) {
+                throw new Error("Ürün API hatası: " + response.status);
+            }
+            return response.json();
+        })
+        .then(function(result) {
+            if (result.status !== "success") {
+                throw new Error("Ürün verisi alınamadı.");
+            }
+
+            if (!Array.isArray(result.data)) {
+                throw new Error("Ürün listesi geçerli formatta değil.");
+            }
+
+            D.products = result.data.map(function(p) {
+                return {
+                    id: p.id,
+                    model: p.model,
+                    name: p.name,
+                    category: p.category_id,
+                    price: Number(p.price || 0),
+                    oldPrice: p.old_price == null ? null : Number(p.old_price),
+                    energy: p.energy,
+                    capacity: p.capacity,
+                    wifi: p.wifi,
+                    score: p.score || 0,
+                    created: p.created_at || "",
+                    popular: p.popular,
+                    isNew: p.is_new,
+                    image: p.image,
+                    summary: p.summary,
+                    features: p.features || [],
+                    specs: p.specs || [],
+                    productCode: p.product_code,
+                    officialUrl: p.official_url,
+                    isOfficial: p.is_official,
+                    stockQuantity: p.stock_quantity || 0,
+                    includes: []
+                };
+            });
+
+            console.log("API ürünleri yüklendi:", D.products.length);
+            return D.products;
+        })
+        .catch(function(error) {
+            console.error("Ürün yükleme hatası:", error);
+            D.products = [];
+            throw error;
+        });
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -365,6 +420,7 @@
   window.YA = {
     data: D,
     esc: esc,
+    ready: ready,
     money: money,
     discount: discount,
     product: product,

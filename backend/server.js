@@ -60,9 +60,215 @@ app.get("/api/health", async (req, res) => {
     } catch (error) {
         console.error("Veritabanı hatası:", error.message);
 
+        // TÜM KATEGORİLER
+        app.get("/api/categories", async (req, res) => {
+            try {
+                const result = await db.query(`
+            SELECT id, name, blurb
+            FROM categories
+            WHERE active = TRUE
+            ORDER BY sort_order ASC
+        `);
+
+                res.json({
+                    status: "success",
+                    data: result.rows
+                });
+            } catch (error) {
+                console.error("Kategori hatası:", error.message);
+                res.status(500).json({
+                    status: "error",
+                    message: "Kategoriler alınamadı."
+                });
+            }
+        });
+
+        // ÜRÜN LİSTESİ
+        app.get("/api/products", async (req, res) => {
+            try {
+                const { category, search } = req.query;
+
+                const conditions = ["p.active = TRUE"];
+                const values = [];
+
+                if (category) {
+                    values.push(category);
+                    conditions.push(`p.category_id = $${values.length}`);
+                }
+
+                if (search) {
+                    values.push(`%${search}%`);
+                    conditions.push(
+                        `(p.name ILIKE $${values.length} OR p.model ILIKE $${values.length})`
+                    );
+                }
+
+                const result = await db.query(`
+            SELECT
+                p.*,
+                c.name AS category_name
+            FROM products p
+            LEFT JOIN categories c ON c.id = p.category_id
+            WHERE ${conditions.join(" AND ")}
+            ORDER BY p.popular DESC, p.created_at DESC
+        `, values);
+
+                res.json({
+                    status: "success",
+                    count: result.rowCount,
+                    data: result.rows
+                });
+            } catch (error) {
+                console.error("Ürün listeleme hatası:", error.message);
+                res.status(500).json({
+                    status: "error",
+                    message: "Ürünler alınamadı."
+                });
+            }
+        });
+
+        // TEK ÜRÜN DETAYI
+        app.get("/api/products/:id", async (req, res) => {
+            try {
+                const result = await db.query(`
+            SELECT p.*, c.name AS category_name
+            FROM products p
+            LEFT JOIN categories c ON c.id = p.category_id
+            WHERE p.id = $1 AND p.active = TRUE
+        `, [req.params.id]);
+
+                if (result.rowCount === 0) {
+                    return res.status(404).json({
+                        status: "error",
+                        message: "Ürün bulunamadı."
+                    });
+                }
+
+                res.json({
+                    status: "success",
+                    data: result.rows[0]
+                });
+            } catch (error) {
+                console.error("Ürün detay hatası:", error.message);
+                res.status(500).json({
+                    status: "error",
+                    message: "Ürün bilgisi alınamadı."
+                });
+            }
+        });
+
         res.status(503).json({
             status: "error",
             message: "Veritabanına bağlanılamadı."
+        });
+    }
+});
+
+// ==========================================
+// KATEGORİ API
+// ==========================================
+
+app.get("/api/categories", async (req, res) => {
+    try {
+        const result = await db.query(`
+            SELECT id, name, blurb
+            FROM categories
+            WHERE active = TRUE
+            ORDER BY sort_order ASC
+        `);
+
+        res.json({
+            status: "success",
+            count: result.rowCount,
+            data: result.rows
+        });
+    } catch (error) {
+        console.error("Kategori hatası:", error.message);
+        res.status(500).json({
+            status: "error",
+            message: "Kategoriler alınamadı."
+        });
+    }
+});
+
+// ==========================================
+// ÜRÜN LİSTELEME API
+// ==========================================
+
+app.get("/api/products", async (req, res) => {
+    try {
+        const { category, search } = req.query;
+
+        const conditions = ["p.active = TRUE"];
+        const values = [];
+
+        if (category) {
+            values.push(category);
+            conditions.push(`p.category_id = $${values.length}`);
+        }
+
+        if (search) {
+            values.push(`%${search}%`);
+            conditions.push(
+                `(p.name ILIKE $${values.length} OR p.model ILIKE $${values.length})`
+            );
+        }
+
+        const result = await db.query(`
+            SELECT p.*, c.name AS category_name
+            FROM products p
+            LEFT JOIN categories c ON c.id = p.category_id
+            WHERE ${conditions.join(" AND ")}
+            ORDER BY p.popular DESC, p.created_at DESC
+        `, values);
+
+        res.json({
+            status: "success",
+            count: result.rowCount,
+            data: result.rows
+        });
+
+    } catch (error) {
+        console.error("Ürün listeleme hatası:", error.message);
+
+        res.status(500).json({
+            status: "error",
+            message: "Ürünler alınamadı."
+        });
+    }
+});
+
+// ==========================================
+// ÜRÜN DETAY API
+// ==========================================
+
+app.get("/api/products/:id", async (req, res) => {
+    try {
+        const result = await db.query(`
+            SELECT p.*, c.name AS category_name
+            FROM products p
+            LEFT JOIN categories c ON c.id = p.category_id
+            WHERE p.id = $1 AND p.active = TRUE
+        `, [req.params.id]);
+
+        if (result.rowCount === 0) {
+            return res.status(404).json({
+                status: "error",
+                message: "Ürün bulunamadı."
+            });
+        }
+
+        res.json({
+            status: "success",
+            data: result.rows[0]
+        });
+
+    } catch (error) {
+        console.error("Ürün detay hatası:", error.message);
+
+        res.status(500).json({
+            status: "error",
+            message: "Ürün bilgisi alınamadı."
         });
     }
 });
