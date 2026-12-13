@@ -119,7 +119,13 @@
     list.hidden = true;
     form.hidden = true;
     done.hidden = false;
-    YA.clearCart();
+    // Sepeti hemen temizleme — kullanıcı WhatsApp’a geçince temizlenecek
+    const sendBtn = document.getElementById("send-wa");
+    if (sendBtn) {
+      sendBtn.addEventListener("click", function () {
+        YA.clearCart();
+      }, { once: true });
+    }
     done.scrollIntoView({ block: "start" });
   });
 
